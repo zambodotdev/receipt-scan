@@ -3,71 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>receipt scan: check every zambo receipt in the work you were handed</title>
-<meta name="description" content="paste a pull request, doc, chat log, file or page link. every zambo receipt in it gets checked live. only the receipt ids leave your browser.">
+<title>Receipt Scan: check every Zambo receipt in the work you were handed</title>
+<meta name="description" content="Paste a pull request, doc, chat log, file or page link. Every Zambo receipt in it gets checked live. Only the receipt ids leave your browser.">
+<meta property="og:title" content="Receipt Scan: check every Zambo receipt in the work you were handed">
+<meta property="og:description" content="Paste a file or a page. Every Zambo receipt link in it gets checked live, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zambodotdev.github.io/receipt-scan/">
+<meta property="og:image" content="https://zambodotdev.github.io/receipt-scan/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Receipt Scan: check every Zambo receipt in the work you were handed">
+<meta name="twitter:description" content="Paste a file or a page. Every Zambo receipt link in it gets checked live, right in your browser.">
+<meta name="twitter:image" content="https://zambodotdev.github.io/receipt-scan/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a08'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c6ff3d'/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#080908; --panel:#101010; --line:#2c2c28; --ink:#ecece4; --dim:#9c9c92; --lime:#c8f135; --red:#ff7a6b; --amber:#ffcf5c; }
-  * { box-sizing:border-box; }
-  body { background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, -apple-system, sans-serif; margin:0; }
-  .wrap { max-width:880px; margin:0 auto; padding:28px 18px 48px; }
-  .brand { color:var(--lime); font-weight:700; letter-spacing:.14em; font-size:12px; text-transform:uppercase; }
-  h1 { font-size:30px; line-height:1.2; margin:6px 0 8px; }
-  .sub { color:var(--dim); margin:0 0 22px; max-width:640px; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
-  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  .tab { background:transparent; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:15px; cursor:pointer; }
-  .tab.on { color:#080908; background:var(--lime); border-color:var(--lime); font-weight:600; }
-  textarea, input[type=url] { width:100%; background:#0a0a0a; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:12px; font:14px/1.5 ui-monospace, Menlo, monospace; }
-  textarea { min-height:170px; resize:vertical; }
-  .drop { border:1.5px dashed var(--line); border-radius:8px; padding:26px 14px; text-align:center; color:var(--dim); cursor:pointer; }
-  .drop.over { border-color:var(--lime); color:var(--ink); }
-  .actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
-  .go { background:var(--lime); color:#080908; border:0; border-radius:10px; padding:13px 28px; font-size:17px; font-weight:700; cursor:pointer; }
-  .go:disabled { opacity:.45; cursor:wait; }
-  .ghost { background:transparent; color:var(--dim); border:1px solid var(--line); border-radius:10px; padding:12px 18px; font-size:15px; cursor:pointer; }
-  .linkbtn { background:none; border:0; color:var(--lime); font-size:15px; cursor:pointer; padding:6px 2px; text-decoration:underline; }
-  .hint { color:var(--dim); font-size:14px; margin-top:10px; }
-  .err { color:var(--red); font-size:14px; margin-top:10px; }
-  #progressWrap { display:none; height:8px; background:#1b1b19; border-radius:99px; overflow:hidden; margin:18px 0 4px; }
-  #progressBar { height:100%; width:0; background:var(--lime); transition:width .25s; }
-  #summaryCard { display:none; border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; background:var(--panel); }
-  #summaryCard.good { border-color:var(--lime); }
-  #summaryCard.mixed { border-color:var(--amber); }
-  #bigVerdict { font-size:22px; font-weight:700; margin:0 0 2px; }
-  #subVerdict { color:var(--dim); margin:0 0 10px; }
-  .chips { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:14px; }
-  .chip b { color:var(--lime); }
-  .chip.bad b { color:var(--red); }
-  .row { border:1px solid var(--line); border-radius:12px; padding:13px 15px; margin-top:10px; background:var(--panel); }
-  .rowTop { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .st { font-weight:700; border-radius:999px; padding:3px 12px; font-size:14px; white-space:nowrap; }
-  .st.ok { background:var(--lime); color:#080908; }
-  .st.bad { background:var(--red); color:#080908; }
-  .st.wait { background:#26261f; color:var(--dim); }
-  .rid { font-family:ui-monospace, Menlo, monospace; font-size:14px; }
-  .meta { color:var(--dim); font-size:14px; }
-  .preview { color:var(--dim); font-size:14px; margin-top:6px; white-space:pre-wrap; word-break:break-word; }
-  details { margin-top:8px; }
-  summary { cursor:pointer; color:var(--lime); font-size:14px; }
-  .checks { margin:8px 0 4px; padding:0; list-style:none; font-size:14px; }
-  .checks li { display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:1px solid #1d1d1a; }
-  .checks .pass { color:var(--lime); }
-  .checks .nc { color:var(--dim); }
-  .checks .fail { color:var(--red); }
-  .rowBtns { margin-left:auto; display:flex; gap:8px; }
-  .mini { background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:5px 11px; font-size:13px; cursor:pointer; }
-  .howto { margin-top:34px; }
-  .howto h2 { font-size:20px; margin-bottom:6px; }
-  .howto ol { color:var(--dim); padding-left:20px; }
-  .bookmarklet { display:inline-block; border:1.5px dashed var(--lime); color:var(--lime); border-radius:10px; padding:9px 16px; text-decoration:none; font-weight:600; margin:6px 0; }
-  footer { margin-top:38px; border-top:1px solid var(--line); padding-top:16px; color:var(--dim); font-size:14px; }
-  footer a, .sub a { color:var(--lime); }
-  @media (max-width:560px) { h1 { font-size:25px; } .go { width:100%; } }
+  :root{
+    color-scheme: dark;
+    --bg:#0a0a08; --ink:#f4f5ef; --lime:#c6ff3d; --card:#171813; --line:#34382c;
+    --mut:#a7ab9c; --dim:#767b6a; --paper:#f4f5ef; --paper-ink:#14150f;
+    --red:#ff7a6b; --amber:#ffcf5c;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--lime)}
+  ::selection{background:var(--lime);color:#0a0a08}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .toolcol{max-width:880px}
+
+  /* header (same frame as the home) */
+  header{position:sticky;top:0;z-index:20;background:rgba(10,10,8,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:28px;height:60px}
+  .wordmark{font-weight:800;letter-spacing:.14em;font-size:17px;color:var(--ink);text-decoration:none;white-space:nowrap}
+  .wordmark i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:9px}
+  nav{display:flex;gap:22px;margin-left:auto}
+  nav a{color:var(--mut);text-decoration:none;font-size:15px;font-weight:550}
+  nav a:hover{color:var(--ink)}
+  .btn{display:inline-block;background:var(--lime);color:#0d0f05;text-decoration:none;font-weight:700;
+    padding:11px 20px;border-radius:999px;font-size:15px;border:1px solid var(--lime);white-space:nowrap}
+  .btn:hover{background:#d4ff70}
+  .btn.small{padding:8px 16px;font-size:14px}
+  header .btn{margin-left:6px}
+  @media (max-width:720px){ nav{gap:14px} nav a:nth-child(2){display:none} .bar{gap:16px} header .btn{padding:8px 13px;font-size:13.5px} }
+  @media (max-width:560px){ nav{display:none} }
+
+  /* tool */
+  .brand{font-family:var(--mono);color:var(--lime);font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;margin:44px 0 0}
+  h1{font-size:clamp(30px,4.6vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.015em;margin:12px 0 10px}
+  .sub{color:var(--mut);font-size:17px;line-height:1.6;margin:0 0 24px;max-width:640px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+  .tab.on{color:#0d0f05;background:var(--lime);border-color:var(--lime);font-weight:650}
+  textarea, input[type=url]{width:100%;background:#0c0d09;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 var(--mono)}
+  textarea:focus, input[type=url]:focus{border-color:var(--lime);outline:none}
+  textarea{min-height:170px;resize:vertical}
+  .drop{border:1.5px dashed var(--line);border-radius:10px;padding:26px 14px;text-align:center;color:var(--mut);cursor:pointer}
+  .drop.over{border-color:var(--lime);color:var(--ink)}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .go{background:var(--lime);color:#0d0f05;border:0;border-radius:999px;padding:13px 28px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+  .go:hover{background:#d4ff70}
+  .go:disabled{opacity:.45;cursor:wait}
+  .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-size:15px;cursor:pointer;font-family:inherit}
+  .ghost:hover{border-color:var(--lime);color:var(--lime)}
+  .linkbtn{background:none;border:0;color:var(--lime);font-size:15px;cursor:pointer;padding:6px 2px;text-decoration:underline;font-family:inherit}
+  .hint{color:var(--dim);font-size:14px;margin-top:10px;line-height:1.55}
+  .err{color:var(--red);font-size:14px;margin-top:10px}
+  #progressWrap{display:none;height:8px;background:#1b1b19;border-radius:99px;overflow:hidden;margin:18px 0 4px}
+  #progressBar{height:100%;width:0;background:var(--lime);transition:width .25s}
+  #summaryCard{display:none;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;background:var(--card)}
+  #summaryCard.good{border-color:var(--lime)}
+  #summaryCard.mixed{border-color:var(--amber)}
+  #bigVerdict{font-size:22px;font-weight:750;margin:0 0 2px}
+  #subVerdict{color:var(--mut);margin:0 0 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+  .chip b{color:var(--lime)}
+  .chip.bad b{color:var(--red)}
+  .row{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:10px;background:var(--card)}
+  .rowTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .st{font-weight:700;border-radius:999px;padding:3px 12px;font-size:14px;white-space:nowrap}
+  .st.ok{background:var(--lime);color:#0d0f05}
+  .st.bad{background:var(--red);color:#0d0f05}
+  .st.wait{background:#23241c;color:var(--mut)}
+  .rid{font-family:var(--mono);font-size:14px}
+  .meta{color:var(--dim);font-size:14px}
+  .preview{color:var(--mut);font-size:14px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--lime);font-size:14px}
+  .checks{margin:8px 0 4px;padding:0;list-style:none;font-size:14px}
+  .checks li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #23251d}
+  .checks .pass{color:var(--lime)}
+  .checks .nc{color:var(--dim)}
+  .checks .fail{color:var(--red)}
+  .rowBtns{margin-left:auto;display:flex;gap:8px}
+  .mini{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+  a.mini{color:var(--mut)}
+  .howto{margin-top:38px}
+  .howto h2{font-size:22px;font-weight:750;margin:0 0 6px}
+  .howto ol{color:var(--mut);line-height:1.6;padding-left:20px}
+  .bookmarklet{display:inline-block;border:1.5px dashed var(--lime);color:var(--lime);border-radius:10px;padding:9px 16px;text-decoration:none;font-weight:600;margin:6px 0}
+
+  /* footer (same frame as the home) */
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:38px 0 52px}
+  .binding{font-size:19px;line-height:1.55;font-weight:650;max-width:820px;margin:0}
+  .binding span{color:var(--lime)}
+  .fineprint{color:var(--dim);font-size:14px;line-height:1.65;margin-top:18px;max-width:820px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:14.5px}
+  .foot-links a{color:var(--mut);text-decoration:none}
+  .foot-links a:hover{color:var(--lime)}
+  @media (max-width:560px){ .go{width:100%} }
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<header>
+  <div class="wrap bar">
+    <a class="wordmark" href="/"><i></i>ZAMBO</a>
+    <nav>
+      <a href="https://zambodotdev.github.io/receipt-scan/">Receipt Scan</a>
+      <a href="https://zambodotdev.github.io/aer-1/">Interop</a>
+      <a href="https://zambo.dev/verify/">Verify</a>
+      <a href="https://github.com/zambodotdev">GitHub</a>
+    </nav>
+    <a class="btn small" href="https://zambo.dev/add/">Add Zambo</a>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="toolcol">
   <div class="brand">zambo receipt scan</div>
   <h1>check every receipt in the work you were handed</h1>
   <p class="sub">someone gave you a pull request, a doc or a chat full of receipt links? check all of them at once, live. only the receipt ids leave your browser. nothing else is sent anywhere.</p>
@@ -120,10 +187,18 @@
   </div>
 
   <footer>
-    <p>a verified receipt proves the saved bytes are unchanged since the call ran. it does not prove the answer is right.</p>
-    <p>want receipts on your own ai work: <a href="https://zambo.dev/add/?ref=receipt-scan">add zambo in one url, no key, no account</a>. checking just one receipt: <a href="https://zambo.dev/verify/">zambo.dev/verify</a>.</p>
+    <p class="binding"><span>Brennan Zambo</span> created agent execution receipts. <span>Zambo</span> is the origin product. <span>AER-1</span> is the defining standard.</p>
+    <p class="fineprint">A verified receipt proves the saved bytes are unchanged since the call ran. It does not prove the answer is right. Receipt Scan runs in your browser: only the receipt ids leave it.</p>
+    <div class="foot-links">
+      <a href="https://zambodotdev.github.io/">Zambo on GitHub</a>
+      <a href="https://zambo.dev/add/?ref=receipt-scan">Add Zambo: one URL, no key, no account</a>
+      <a href="https://zambo.dev/verify/">Check one receipt</a>
+      <a href="https://zambodotdev.github.io/aer-1/">AER-1 interop matrix</a>
+      <a href="https://zambo.dev">zambo.dev</a>
+    </div>
   </footer>
 </div>
+</main>
 
 <script>
 var UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
