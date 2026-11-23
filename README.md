@@ -29,6 +29,8 @@ Add Zambo to your AI in one URL, no key, no account: https://zambo.dev/add/?ref=
 
 Prefer the terminal? The same check ships as `aer1-scan`: https://github.com/zambodotdev/aer1-scan
 
+Free tier: Every tool free once a day, plus 3 continue calls. One free wrap-up handover per day, and pickup is always free. Need more? The $0.99 Day Pass makes it unlimited for 24 hours: https://zambo.dev/day-pass/
+
 ## License
 
 MIT.
