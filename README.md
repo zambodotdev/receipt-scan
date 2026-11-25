@@ -1,6 +1,6 @@
 # Receipt Scan
 
-[![verifiable receipts](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzambo.dev%2Fapi%2Fstats&query=%24.public_receipts&label=verifiable%20receipts&color=c6ff3d&cacheSeconds=300)](https://zambo.dev/numbers/)
+[![verifiable receipts](https://zambodotdev.github.io/badge-receipts.svg)](https://zambo.dev/numbers/)
 
 Receipt Scan checks every Zambo receipt in a page or a document at once. Paste a pull request, a doc, or a chat log, or click the bookmarklet on any page, and every receipt link in it (`zambo.dev/run/ID`, `zambo.dev/verify/?id=ID`, `zambo.dev/api/receipt/ID`) is checked live against the AER-1 verify endpoint. Only the receipt ids leave your browser. Try it: https://zambodotdev.github.io/receipt-scan/
 
