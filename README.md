@@ -1,5 +1,7 @@
 # Receipt Scan
 
+**Free 72-hour trial, live now:** claim your trial key at https://zambo.dev/pricing/#free-trial and run one real job right away (the 72-hour clock starts at your first work call). No card needed. After the trial, a $0.99 Day Pass finishes the day, and $29 covers the month.
+
 [![verifiable receipts](https://zambodotdev.github.io/badge-receipts.svg)](https://zambo.dev/numbers/)
 
 Receipt Scan checks every Zambo receipt in a page or a document at once. Paste a pull request, a doc, or a chat log, or click the bookmarklet on any page, and every receipt link in it (`zambo.dev/run/ID`, `zambo.dev/verify/?id=ID`, `zambo.dev/api/receipt/ID`) is checked live against the AER-1 verify endpoint. Only the receipt ids leave your browser. Try it: https://zambodotdev.github.io/receipt-scan/
